@@ -375,6 +375,25 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 200, { id: sid, photo: url });
       }
 
+      if (p === '/api/admin/stop/delete' && method === 'POST') {
+        const b = await readJson(req);
+        const stop = db.prepare('SELECT * FROM stops WHERE id = ?').get(String(b.stopId || ''));
+        if (!stop) return sendJson(res, 404, { error: 'الشغل دا مش موجود' });
+        db.prepare('DELETE FROM shipments WHERE stop_id = ?').run(stop.id);
+        db.prepare('DELETE FROM stops WHERE id = ?').run(stop.id);
+        return sendJson(res, 200, { deleted: stop.id });
+      }
+
+      if (p === '/api/admin/courier/delete' && method === 'POST') {
+        const b = await readJson(req);
+        const c = db.prepare('SELECT * FROM couriers WHERE id = ?').get(String(b.id || ''));
+        if (!c) return sendJson(res, 404, { error: 'المندوب مش موجود' });
+        // his stops stay, but they go back to unassigned so nothing is lost
+        db.prepare("UPDATE stops SET courier_id = NULL, status = CASE WHEN status = 'done' THEN status ELSE 'new' END, updated_at = ? WHERE courier_id = ?").run(nowStamp(), c.id);
+        db.prepare('DELETE FROM couriers WHERE id = ?').run(c.id);
+        return sendJson(res, 200, { deleted: c.id });
+      }
+
       if (p === '/api/admin/assign' && method === 'POST') {
         const b = await readJson(req);
         const stop = db.prepare('SELECT * FROM stops WHERE id = ?').get(String(b.stopId || ''));
