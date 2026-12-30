@@ -205,23 +205,76 @@ function render(){
   $('#couriers').innerHTML=d.couriers.length?d.couriers.map(function(c){
     return '<div class="row"><span class="who">'+esc(c.name)+'</span><span class="m" dir="ltr">'+esc(c.phone)+'</span>'+
       '<span class="badge'+(c.active?'':' off')+'">'+(c.active?'شغال':'موقوف')+'</span>'+
-      '<span style="flex:1"></span><button class="btn ghost sm" data-tog="'+esc(c.id)+'">'+(c.active?'إيقاف':'تشغيل')+'</button></div>';
+      '<span style="flex:1"></span><button class="btn ghost sm" data-tog="'+esc(c.id)+'">'+(c.active?'إيقاف':'تشغيل')+'</button>'+
+      '<button class="btn ghost sm" data-delc="'+esc(c.id)+'" style="color:var(--bad)">حذف</button></div>';
   }).join(''):'<div class="small">مفيش مندوبين لسه.</div>';
   $('#stops').innerHTML=d.stops.length?d.stops.map(function(s){
     var open=s.shipments.filter(function(x){return x.st==='open'}).length;
     var cash=s.shipments.reduce(function(a,x){return a+Number(x.cash||0)},0);
+    var ships=s.shipments.map(function(x){
+      return '<div class="ship" style="background:#fff"><div style="display:flex;gap:10px;align-items:center">'+
+        (x.photo?'<img class="thumb" src="'+esc(x.photo)+'" alt="">':'<div class="thumb" style="display:grid;place-items:center;font-size:11px;color:var(--mut)">مفيش صورة</div>')+
+        '<div style="flex:1;min-width:120px"><b style="font-size:14px">'+esc(x.item)+'</b>'+
+        '<div class="m">'+(x.ret?'مرتجع: '+esc(x.ret):'مفيش مرتجع')+(x.cash?' • '+egp(x.cash):'')+'</div></div>'+
+        '<label class="btn ghost sm" style="cursor:pointer">'+(x.photo?'تغيير الصورة':'حط صورة')+
+        '<input type="file" accept="image/*" class="hide" data-photo-for="'+esc(x.id)+'"></label></div></div>';
+    }).join('');
     return '<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:240px">'+
       '<div class="who">'+esc(s.name)+' <span class="m" dir="ltr">'+esc(s.phone)+'</span></div>'+
       '<div class="m">'+esc(s.addr)+(s.area?' — '+esc(s.area):'')+'</div>'+
       '<div class="m">'+s.shipments.length+' شحنة • '+open+' مفتوحة'+(cash?' • تحصيل '+egp(cash):'')+'</div>'+
-      '<div class="m">المندوب: '+(s.courierName?esc(s.courierName):'مش متعيّن')+'</div></div>'+
-      '<span class="badge'+(s.st==='done'?' done':'')+'">'+(s.st==='done'?'خلصت':'شغال')+'</span></div>';
+      '<div class="m">المندوب: '+(s.courierName?esc(s.courierName):'مش متعيّن')+'</div>'+
+      '<div style="margin-top:8px">'+ships+'</div></div>'+
+      '<div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">'+
+      '<span class="badge'+(s.st==='done'?' done':'')+'">'+(s.st==='done'?'خلصت':'شغال')+'</span>'+
+      '<button class="btn ghost sm" data-delstop="'+esc(s.id)+'" style="color:var(--bad)">حذف الشغل</button></div></div>';
   }).join(''):'<div class="small">مفيش شغل لسه.</div>';
 }
 $('#couriers').addEventListener('click',function(e){
   var b=e.target.closest('[data-tog]');if(!b)return;
   b.disabled=true;
   api('/api/admin/courier/toggle',{body:{id:b.getAttribute('data-tog')}}).then(load).catch(function(err){alert(err.message)});
+});
+
+// Two-step confirm for anything destructive: first tap arms the button, second tap does it.
+function arm(btn,label,fn){
+  if(btn.getAttribute('data-armed')==='1'){
+    btn.disabled=true;fn();
+    return;
+  }
+  btn.setAttribute('data-armed','1');
+  btn.textContent=label;
+  setTimeout(function(){
+    if(!btn.isConnected)return;
+    btn.removeAttribute('data-armed');
+    btn.textContent=btn.getAttribute('data-label')||btn.textContent;
+  },4000);
+}
+$('#stops').addEventListener('click',function(e){
+  var d=e.target.closest('[data-delstop]');
+  if(d){
+    if(!d.getAttribute('data-label'))d.setAttribute('data-label',d.textContent);
+    arm(d,'متأكد؟ اضغط تاني',function(){
+      api('/api/admin/stop/delete',{body:{stopId:d.getAttribute('data-delstop')}}).then(load).catch(function(err){alert(err.message);d.disabled=false});
+    });
+  }
+});
+$('#stops').addEventListener('change',function(e){
+  var inp=e.target;var sid=inp.getAttribute('data-photo-for');
+  if(!sid)return;
+  var file=inp.files&&inp.files[0];if(!file)return;
+  compress(file).then(function(dataUrl){
+    return api('/api/admin/shipment/photo',{body:{shipmentId:sid,photo:dataUrl}});
+  }).then(function(){return load()}).catch(function(err){alert(err.message)});
+  inp.value='';
+});
+$('#couriers').addEventListener('click',function(e){
+  var d=e.target.closest('[data-delc]');
+  if(!d)return;
+  if(!d.getAttribute('data-label'))d.setAttribute('data-label',d.textContent);
+  arm(d,'متأكد؟ اضغط تاني',function(){
+    api('/api/admin/courier/delete',{body:{id:d.getAttribute('data-delc')}}).then(load).catch(function(err){alert(err.message);d.disabled=false});
+  });
 });
 
 if(S.token)load();else showLogin();
