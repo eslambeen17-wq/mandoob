@@ -121,11 +121,14 @@ function getSetting(k, fb) {
 }
 function setSetting(k, v) { db.prepare('INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(k, JSON.stringify(v)); }
 
-// First run: one admin password, printed once to the deploy log.
-if (!getSetting('adminPass', '')) {
-  const pass = process.env.ADMIN_PASSWORD || crypto.randomBytes(4).toString('hex');
+// Admin password: the ADMIN_PASSWORD variable wins whenever it is set, so changing it
+// in the dashboard changes the login. With no variable, one is generated and printed once.
+const ENV_ADMIN_PASS = String(process.env.ADMIN_PASSWORD || '');
+const storedAdmin = getSetting('adminPass', '');
+if (!storedAdmin || (ENV_ADMIN_PASS && !verifyPassword(ENV_ADMIN_PASS, storedAdmin))) {
+  const pass = ENV_ADMIN_PASS || crypto.randomBytes(4).toString('hex');
   setSetting('adminPass', hashPassword(pass));
-  if (!process.env.ADMIN_PASSWORD) console.log(`[مندوب] admin password: ${pass}`);
+  if (!ENV_ADMIN_PASS) console.log(`[مندوب] admin password: ${pass}`);
 }
 
 function saveDataUrlImage(dataUrl, prefix) {
