@@ -1,0 +1,9 @@
+{
+  "name": "mandoob",
+  "version": "1.0.0",
+  "description": "مندوب — courier app",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22.5.0" },
+  "private": true
+}
