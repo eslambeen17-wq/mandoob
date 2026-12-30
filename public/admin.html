@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مندوب — الإدارة</title>
+<style>
+:root{--ink:#12233a;--bg:#eef2f7;--card:#fff;--mut:#6b7c93;--line:#dbe3ee;--brand:#12324f;--accent:#1f9bb5;--ok:#2f9e44;--bad:#c92a2a;--warn:#e8590c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+input,select,textarea{width:100%;padding:11px 12px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+label{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}
+.f{margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:10px;font-weight:800;background:var(--accent);color:#fff;font-size:15px}
+.btn.navy{background:var(--brand)}.btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--line)}.btn.sm{padding:7px 11px;font-size:13px}.btn:disabled{opacity:.5}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+header{background:var(--brand);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+header b{font-size:18px}header .sp{flex:1}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 2px rgba(18,35,58,.06)}
+.card h3{margin:0 0 12px;font-size:16px;color:var(--brand)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr}}
+.ship{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fafcff}
+.ship .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ship .top b{font-size:14px;color:var(--brand)}
+.ship .top .rm{margin-inline-start:auto;color:var(--bad);font-size:13px;font-weight:700}
+.thumb{width:64px;height:64px;border-radius:8px;object-fit:cover;background:#e8eef6}
+.list{display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;flex-wrap:wrap}
+.row .who{font-weight:800}
+.row .m{color:var(--mut);font-size:13px}
+.badge{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e8f4f7;color:var(--accent)}
+.badge.off{background:#fdeaea;color:var(--bad)}
+.badge.done{background:#e7f6ea;color:var(--ok)}
+.msg{font-size:14px;min-height:20px;color:var(--bad);margin-top:8px}
+.msg.ok{color:var(--ok)}
+.hide{display:none!important}
+.small{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><b>مندوب</b><span class="small" style="color:#9fb6cc">الإدارة</span><span class="sp"></span><button class="btn ghost sm hide" id="out">خروج</button></header>
+
+<div class="wrap">
+  <div id="login" class="card hide" style="max-width:420px;margin:40px auto">
+    <h3>دخول الإدارة</h3>
+    <form id="lf">
+      <div class="f"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password"></div>
+      <button class="btn navy" type="submit" id="lb" style="width:100%">دخول</button>
+    </form>
+    <div class="msg" id="lm"></div>
+  </div>
+
+  <div id="main" class="hide">
+    <div class="card">
+      <h3>مندوب جديد</h3>
+      <div class="grid3">
+        <div class="f"><label>الاسم</label><input id="cn"></div>
+        <div class="f"><label>الموبايل (للدخول)</label><input id="cp" inputmode="tel"></div>
+        <div class="f"><label>كلمة المرور</label><input id="cw"></div>
+      </div>
+      <button class="btn" id="addC">إضافة مندوب</button>
+      <div class="msg" id="cm"></div>
+    </div>
+
+    <div class="card">
+      <h3>شغل جديد — عميل واحد وكل شحناته</h3>
+      <div class="grid2">
+        <div class="f"><label>اسم العميل</label><input id="sn"></div>
+        <div class="f"><label>موبايل العميل</label><input id="sp" inputmode="tel"></div>
+      </div>
+      <div class="grid2">
+        <div class="f"><label>العنوان</label><input id="sa" placeholder="الشارع والعمارة والعلامة المميزة"></div>
+        <div class="f"><label>المنطقة</label><input id="sr" placeholder="التجمع الخامس، الشروق…"></div>
+      </div>
+      <div class="grid2">
+        <div class="f"><label>ملاحظات للمندوب</label><input id="snt"></div>
+        <div class="f"><label>المندوب</label><select id="sc"><option value="">— مش متعيّن —</option></select></div>
+      </div>
+      <div style="margin:6px 0 10px;font-weight:800;color:var(--brand)">الشحنات</div>
+      <div id="ships"></div>
+      <button class="btn ghost" id="addShip">+ شحنة تانية</button>
+      <div style="margin-top:12px"><button class="btn navy" id="saveStop">حفظ الشغل</button></div>
+      <div class="msg" id="sm"></div>
+    </div>
+
+    <div class="card">
+      <h3>المندوبين</h3>
+      <div class="list" id="couriers"></div>
+    </div>
+
+    <div class="card">
+      <h3>الشغل</h3>
+      <div class="list" id="stops"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var LS='mandoob_admin';
+var S={token:localStorage.getItem(LS)||'',data:null,shipSeq:0};
+function $(s){return document.querySelector(s)}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function egp(n){return (Math.round(Number(n||0)*100)/100)+' ج.م'}
+function msg(el,text,ok){var e=$(el);e.textContent=text;e.className='msg'+(ok?' ok':'')}
+function api(p,o){o=o||{};var h={'Content-Type':'application/json'};if(S.token)h.Authorization='Bearer '+S.token;
+  return fetch(p,{method:o.body?'POST':'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){
+    return r.json().catch(function(){return {}}).then(function(d){if(!r.ok){var e=new Error(d.error||'حصلت مشكلة');e.status=r.status;throw e}return d})})}
+
+// compress on the admin side too: the courier page should stay light
+function compress(file){return new Promise(function(res,rej){
+  var img=new Image(),u=URL.createObjectURL(file);
+  img.onload=function(){var max=900,w=img.naturalWidth,h=img.naturalHeight,s=Math.min(1,max/Math.max(w,h));
+    var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.7))};
+  img.onerror=function(){URL.revokeObjectURL(u);rej(new Error('الصورة مش واضحة'))};img.src=u})}
+
+function showLogin(){$('#login').classList.remove('hide');$('#main').classList.add('hide');$('#out').classList.add('hide')}
+function showMain(){$('#login').classList.add('hide');$('#main').classList.remove('hide');$('#out').classList.remove('hide')}
+
+$('#lf').addEventListener('submit',function(e){
+  e.preventDefault();
+  var b=$('#lb');b.disabled=true;
+  api('/api/login',{body:{as:'admin',password:$('#pw').value}}).then(function(d){
+    S.token=d.token;localStorage.setItem(LS,d.token);$('#pw').value='';load();
+  }).catch(function(err){msg('#lm',err.message)}).then(function(){b.disabled=false});
+});
+$('#out').addEventListener('click',function(){localStorage.removeItem(LS);S.token='';S.data=null;showLogin()});
+
+function load(){
+  return api('/api/admin/overview').then(function(d){S.data=d;showMain();render()}).catch(function(e){
+    if(e.status===401||e.status===403){localStorage.removeItem(LS);S.token='';showLogin();return}
+    msg('#sm',e.message);
+  });
+}
+
+function shipRow(i){
+  return '<div class="ship" data-i="'+i+'">'+
+    '<div class="top"><b>شحنة '+(i+1)+'</b><button class="rm" data-rm="'+i+'">حذف</button></div>'+
+    '<div class="grid3">'+
+      '<div class="f"><label>الشحنة</label><input data-f="item" placeholder="مثال: ٢ تيشيرت مقاس L"></div>'+
+      '<div class="f"><label>المرتجع</label><input data-f="ret" placeholder="لو مفيش سيبها فاضية"></div>'+
+      '<div class="f"><label>كاش للتحصيل</label><input data-f="cash" inputmode="decimal" placeholder="0"></div>'+
+    '</div>'+
+    '<div style="display:flex;align-items:center;gap:10px">'+
+      '<img class="thumb hide" data-f="thumb" alt="">'+
+      '<label class="btn ghost sm" style="cursor:pointer">صورة الشحنة<input type="file" accept="image/*" class="hide" data-f="photo"></label>'+
+      '<span class="small" data-f="phname"></span>'+
+    '</div>'+
+  '</div>';
+}
+function addShip(){var i=++S.shipSeq;$('#ships').insertAdjacentHTML('beforeend',shipRow(i))}
+$('#addShip').addEventListener('click',addShip);
+$('#ships').addEventListener('click',function(e){
+  var b=e.target.closest('[data-rm]');if(!b)return;
+  var row=b.closest('.ship');row.parentNode.removeChild(row);
+});
+$('#ships').addEventListener('change',function(e){
+  var inp=e.target;if(inp.getAttribute('data-f')!=='photo')return;
+  var file=inp.files&&inp.files[0];if(!file)return;
+  var row=inp.closest('.ship');
+  compress(file).then(function(dataUrl){
+    row.setAttribute('data-photo',dataUrl);
+    var img=row.querySelector('[data-f=thumb]');img.src=dataUrl;img.classList.remove('hide');
+    row.querySelector('[data-f=phname]').textContent='جاهزة';
+  }).catch(function(err){alert(err.message)});
+  inp.value='';
+});
+
+$('#addC').addEventListener('click',function(){
+  var b=$('#addC');b.disabled=true;
+  api('/api/admin/courier',{body:{name:$('#cn').value.trim(),phone:$('#cp').value.trim(),password:$('#cw').value}}).then(function(){
+    msg('#cm','تمت الإضافة',true);$('#cn').value='';$('#cp').value='';$('#cw').value='';return load();
+  }).catch(function(e){msg('#cm',e.message)}).then(function(){b.disabled=false});
+});
+
+$('#saveStop').addEventListener('click',function(){
+  var ships=[];
+  document.querySelectorAll('#ships .ship').forEach(function(row){
+    var get=function(f){var el=row.querySelector('[data-f='+f+']');return el?el.value.trim():''};
+    if(!get('item'))return;
+    ships.push({item:get('item'),returnItem:get('ret'),cash:Number(get('cash'))||0,photo:row.getAttribute('data-photo')||''});
+  });
+  if(!ships.length){msg('#sm','ضيف شحنة واحدة على الأقل');return}
+  var b=$('#saveStop');b.disabled=true;
+  api('/api/admin/stop',{body:{
+    customerName:$('#sn').value.trim(),customerPhone:$('#sp').value.trim(),address:$('#sa').value.trim(),
+    area:$('#sr').value.trim(),notes:$('#snt').value.trim(),courierId:$('#sc').value||null,shipments:ships
+  }}).then(function(){
+    msg('#sm','تم حفظ الشغل',true);
+    ['#sn','#sp','#sa','#sr','#snt'].forEach(function(s){$(s).value=''});
+    $('#ships').innerHTML='';S.shipSeq=0;addShip();return load();
+  }).catch(function(e){msg('#sm',e.message)}).then(function(){b.disabled=false});
+});
+
+function render(){
+  var d=S.data;
+  $('#sc').innerHTML='<option value="">— مش متعيّن —</option>'+d.couriers.map(function(c){
+    return '<option value="'+esc(c.id)+'">'+esc(c.name)+' — '+esc(c.phone)+'</option>'}).join('');
+  $('#couriers').innerHTML=d.couriers.length?d.couriers.map(function(c){
+    return '<div class="row"><span class="who">'+esc(c.name)+'</span><span class="m" dir="ltr">'+esc(c.phone)+'</span>'+
+      '<span class="badge'+(c.active?'':' off')+'">'+(c.active?'شغال':'موقوف')+'</span>'+
+      '<span style="flex:1"></span><button class="btn ghost sm" data-tog="'+esc(c.id)+'">'+(c.active?'إيقاف':'تشغيل')+'</button></div>';
+  }).join(''):'<div class="small">مفيش مندوبين لسه.</div>';
+  $('#stops').innerHTML=d.stops.length?d.stops.map(function(s){
+    var open=s.shipments.filter(function(x){return x.st==='open'}).length;
+    var cash=s.shipments.reduce(function(a,x){return a+Number(x.cash||0)},0);
+    return '<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:240px">'+
+      '<div class="who">'+esc(s.name)+' <span class="m" dir="ltr">'+esc(s.phone)+'</span></div>'+
+      '<div class="m">'+esc(s.addr)+(s.area?' — '+esc(s.area):'')+'</div>'+
+      '<div class="m">'+s.shipments.length+' شحنة • '+open+' مفتوحة'+(cash?' • تحصيل '+egp(cash):'')+'</div>'+
+      '<div class="m">المندوب: '+(s.courierName?esc(s.courierName):'مش متعيّن')+'</div></div>'+
+      '<span class="badge'+(s.st==='done'?' done':'')+'">'+(s.st==='done'?'خلصت':'شغال')+'</span></div>';
+  }).join(''):'<div class="small">مفيش شغل لسه.</div>';
+}
+$('#couriers').addEventListener('click',function(e){
+  var b=e.target.closest('[data-tog]');if(!b)return;
+  b.disabled=true;
+  api('/api/admin/courier/toggle',{body:{id:b.getAttribute('data-tog')}}).then(load).catch(function(err){alert(err.message)});
+});
+
+if(S.token)load();else showLogin();
+addShip();
+})();
+</script>
+</body>
+</html>
